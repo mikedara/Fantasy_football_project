@@ -1,0 +1,18 @@
+# Used only by GitHub Actions. Your laptop keeps using ~/.dbt/profiles.yml.
+fantasy_football:
+  target: ci
+  outputs:
+    ci: &bigquery
+      type: bigquery
+      method: oauth
+      project: fantasy-football-db-506621
+      location: US
+      threads: 4
+      job_execution_timeout_seconds: 300
+      dataset: "{{ env_var('DBT_CI_DATASET', 'ci_pr_0') }}"
+    dev:
+      <<: *bigquery
+      dataset: dev
+    prod:
+      <<: *bigquery
+      dataset: analytics
