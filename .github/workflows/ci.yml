@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+
+jobs:
+  branch-flow:
+    name: Branch flow
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: bash ci/check_branch_flow.sh "$TARGET" "$HEAD_SHA"
+        env:
+          TARGET: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+  dbt-build:
+    name: dbt build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # keyless sign-in to Google Cloud
+    env:
+      DBT_CI_DATASET: ci_pr_${{ github.event.pull_request.number }}
+      DBT_PROFILES_DIR: ${{ github.workspace }}/ci
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ci/requirements.txt
+      - run: pip install -r ../ci/requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - run: dbt deps
+      - run: dbt build --target ci
+      - name: Drop this pull request's datasets
+        if: always()
+        run: dbt run-operation drop_ci_datasets --target ci
