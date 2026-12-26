@@ -1,0 +1,3 @@
+# dbt versions used by GitHub Actions. Keep in step with setup.sh.
+dbt-core==1.12.8
+dbt-bigquery==1.12.5
