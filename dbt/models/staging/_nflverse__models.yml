@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: stg_nflverse__players
+    description: One row per player.
+    columns:
+      - name: player_id
+        description: NFL GSIS id. Joins to the other staging models.
+        data_tests: [unique, not_null]
+      - name: player_name
+        data_tests: [not_null]
+
+  - name: stg_nflverse__player_stats
+    description: One row per player per game, regular season and playoffs, 1999 onward.
+    columns:
+      - name: player_game_id
+        description: player_id and game_id combined.
+        data_tests: [unique, not_null]
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_nflverse__players')
+                field: player_id
+              config:
+                severity: warn  # a handful of ids are missing from the players table
+      - name: season
+        data_tests: [not_null]
+      - name: week
+        data_tests: [not_null]
+      - name: season_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['REG', 'POST']
+      - name: fantasy_points_standard
+        description: Standard scoring, 0 points per reception.
+        data_tests: [not_null]
+      - name: fantasy_points_ppr
+        description: Full PPR scoring, 1 point per reception.
+        data_tests: [not_null]
+
+  - name: stg_nflverse__rosters_weekly
+    description: One row per player per week, 2002 onward, with duplicate statuses removed.
+    columns:
+      - name: player_week_id
+        description: player_id, season and week combined.
+        data_tests: [unique, not_null]
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_nflverse__players')
+                field: player_id
+      - name: team
+        data_tests: [not_null]
+      - name: game_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['REG', 'WC', 'DIV', 'CON', 'SB']

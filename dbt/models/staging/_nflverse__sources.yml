@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: nflverse
+    description: Raw nflverse tables, fully refreshed by ingestion/ingest_historical_data.py.
+    schema: raw_nflverse
+    tables:
+      - name: player_stats
+        description: Weekly player stats, 1999 onward.
+      - name: players
+        description: Player dimension.
+      - name: rosters_weekly
+        description: >
+          Weekly rosters, 2002 onward. A player-week can appear more than once
+          in 2002-2015, usually with different statuses.
+      - name: ff_rankings
+        description: Latest draft rankings only (not history). Not modeled yet.
