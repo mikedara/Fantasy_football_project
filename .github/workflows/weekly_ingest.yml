@@ -1,0 +1,43 @@
+name: Weekly ingest
+
+on:
+  schedule:
+    # Tuesdays and Thursdays, September to February, at 13:17 UTC
+    # (8:17 AM Eastern in winter, 9:17 AM during daylight saving time)
+    - cron: "17 13 * 1,2,9-12 2,4"
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+concurrency:
+  group: deploy-main # never overlaps a prod deploy
+
+jobs:
+  ingest:
+    name: Load nflverse data and build prod
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # keyless sign-in to Google Cloud
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            ci/requirements.txt
+            ingestion/requirements.txt
+      - run: pip install -r ci/requirements.txt -r ingestion/requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Load new games, corrections, players and rosters
+        run: python ingestion/ingest_historical_data.py
+      - run: dbt deps
+        working-directory: dbt
+      - run: dbt build --target prod
+        working-directory: dbt

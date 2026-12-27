@@ -29,7 +29,7 @@ gh auth status >/dev/null 2>&1 || gh auth login --hostname github.com --git-prot
 REPO_ID="$(gh api "repos/$REPO" --jq .id)"
 PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 
-step "2/5 Google Cloud: service account that can run queries and create datasets"
+step "2/5 Google Cloud: service account that can run queries, create datasets and load raw data"
 gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com \
   cloudresourcemanager.googleapis.com bigquery.googleapis.com --project "$PROJECT_ID"
 if ! gcloud iam service-accounts describe "$SA" --project "$PROJECT_ID" >/dev/null 2>&1; then
@@ -39,7 +39,7 @@ fi
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" \
   --role roles/bigquery.user --condition None --quiet >/dev/null
 bq query --project_id="$PROJECT_ID" --location=US --use_legacy_sql=false \
-  "GRANT \`roles/bigquery.dataViewer\` ON SCHEMA \`$PROJECT_ID.raw_nflverse\` TO \"serviceAccount:$SA\""
+  "GRANT \`roles/bigquery.dataEditor\` ON SCHEMA \`$PROJECT_ID.raw_nflverse\` TO \"serviceAccount:$SA\""
 
 step "3/5 Google Cloud: keyless sign-in, limited to this GitHub repo"
 gcloud iam workload-identity-pools describe "$POOL" --project "$PROJECT_ID" --location global >/dev/null 2>&1 ||

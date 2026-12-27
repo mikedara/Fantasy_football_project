@@ -40,6 +40,9 @@ models:
       - name: fantasy_points_ppr
         description: Full PPR scoring, 1 point per reception.
         data_tests: [not_null]
+      - name: ingested_at
+        description: When this version of the record was loaded (UTC).
+        data_tests: [not_null]
 
   - name: stg_nflverse__rosters_weekly
     description: One row per player per week, 2002 onward, with duplicate statuses removed.
