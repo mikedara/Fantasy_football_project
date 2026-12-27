@@ -3,7 +3,7 @@ Pulls historical NFL / fantasy football data from nflverse and lands it
 in BigQuery as raw tables, ready for dbt to build staging/mart models on top of.
 
 Run manually with:
-    python ingest_nflverse.py
+    python ingestion/ingest_historical_data.py
 
 Requires:
     pip install nflreadpy pyarrow google-cloud-bigquery
@@ -13,6 +13,7 @@ Auth: uses Application Default Credentials, i.e. whatever you set up with
 No service account key needed.
 """
 
+import ingest_player_stats
 import nflreadpy as nfl
 from google.cloud import bigquery
 import polars as pl
@@ -55,8 +56,8 @@ def main() -> None:
     ensure_dataset()
 
     print("\nLoading player_stats (all seasons, 1999+)...")
-    player_stats = nfl.load_player_stats(seasons=True)
-    write_table(player_stats, "player_stats")
+    # append-only table with its own delta logic, so never truncate it here
+    ingest_player_stats.run(seasons=True)
 
     print("\nLoading players (player dimension)...")
     players = nfl.load_players()
