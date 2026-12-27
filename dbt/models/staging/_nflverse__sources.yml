@@ -2,11 +2,14 @@ version: 2
 
 sources:
   - name: nflverse
-    description: Raw nflverse tables, fully refreshed by ingestion/ingest_historical_data.py.
+    description: Raw nflverse tables loaded by the scripts in ingestion/.
     schema: raw_nflverse
     tables:
       - name: player_stats
-        description: Weekly player stats, 1999 onward.
+        description: >
+          Weekly player stats, 1999 onward. Append-only: a corrected player-game
+          is added as a new row with a later _ingested_at. _is_deleted marks a
+          player that nflverse removed from a game.
       - name: players
         description: Player dimension.
       - name: rosters_weekly

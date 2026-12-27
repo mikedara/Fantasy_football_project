@@ -2,6 +2,18 @@ with source as (
 
     select * from {{ source('nflverse', 'player_stats') }}
 
+),
+
+-- The raw table is append-only: stat corrections arrive as a newer version of
+-- the same player-game. Keep the most recent one.
+latest as (
+
+    {{ dbt_utils.deduplicate(
+        relation='source',
+        partition_by='player_id, game_id',
+        order_by='_ingested_at desc'
+    ) }}
+
 )
 
 select
@@ -44,5 +56,7 @@ select
     air_yards_share,
     wopr,
     fantasy_points as fantasy_points_standard,
-    fantasy_points_ppr
-from source
+    fantasy_points_ppr,
+    _ingested_at as ingested_at
+from latest
+where not _is_deleted
