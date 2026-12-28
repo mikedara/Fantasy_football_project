@@ -23,7 +23,7 @@ select
     cast(season as {{ dbt.type_int() }}) as season,
     cast(week as {{ dbt.type_int() }}) as week,
     season_type,
-    player_display_name as player_name,
+    coalesce(player_display_name, player_name) as player_name,
     position,
     position_group,
     team,

@@ -1,6 +1,6 @@
 {#
-    prod:            staging, marts
-    everything else: <target dataset>_staging, <target dataset>_marts
+    prod:            staging, curated
+    everything else: <target dataset>_staging, <target dataset>_curated
 #}
 {% macro generate_schema_name(custom_schema_name, node) -%}
     {%- if custom_schema_name is none -%}
