@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: dim_players
+    description: One row per player, with current attributes only (Type 1).
+    columns:
+      - name: player_id
+        description: Primary key. NFL GSIS id.
+        data_tests: [unique, not_null]
+      - name: player_name
+        data_tests: [not_null]
+      - name: latest_team
+        description: Most recent team. For the team at the time, use the fact tables.
+      - name: is_missing_from_source
+        description: True when the player has stats but no nflverse player record.
+        data_tests: [not_null]
+
+  - name: fct_player_game
+    description: One row per player per game, regular season and playoffs, 1999 onward.
+    columns:
+      - name: player_game_id
+        description: Primary key. player_id and game_id combined.
+        data_tests: [unique, not_null]
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_players')
+                field: player_id
+      - name: season_type
+        description: REG or POST. Filter to REG for fantasy season totals.
+        data_tests: [not_null]
+      - name: team
+        description: The player's team in this game.
+      - name: fantasy_points_standard
+        description: 0 points per reception.
+        data_tests: [not_null]
+      - name: fantasy_points_half_ppr
+        description: 0.5 points per reception.
+        data_tests: [not_null]
+      - name: fantasy_points_ppr
+        description: 1 point per reception.
+        data_tests: [not_null]
+
+  - name: fct_roster_weekly
+    description: >
+      One row per rostered player per week, 2002 onward. A snapshot of team and
+      status, including weeks when the player recorded no stats.
+    columns:
+      - name: player_week_id
+        description: Primary key. player_id, season and week combined.
+        data_tests: [unique, not_null]
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_players')
+                field: player_id
+      - name: team
+        description: The player's team that week.
+        data_tests: [not_null]
+      - name: roster_status
+        description: nflverse status code, for example ACT (active) or RES (reserve).
+      - name: is_active
+        description: True when roster_status is ACT.
+        data_tests: [not_null]

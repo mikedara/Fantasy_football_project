@@ -34,6 +34,6 @@ models:
     staging:
       +schema: staging
       +materialized: view
-    marts:
-      +schema: marts
+    curated:
+      +schema: curated
       +materialized: table
