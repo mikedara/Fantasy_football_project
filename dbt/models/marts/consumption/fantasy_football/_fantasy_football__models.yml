@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: con_fantasy_football_player_season
+    description: >
+      One row per QB, RB, WR or TE per season, for fantasy draft prep, 1999
+      onward. Regular season without the final week, because most fantasy
+      championships are played the week before. The current season is partial
+      until it ends.
+    columns:
+      - name: player_season_id
+        description: Primary key. player_id and season combined.
+        data_tests: [unique, not_null]
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_nfl_players')
+                field: player_id
+      - name: player_name
+        data_tests: [not_null]
+      - name: fantasy_position
+        description: >
+          Position the player was listed at for most of that season. Fullbacks
+          count as RB. Before 2002 this is the player's latest position.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['QB', 'RB', 'WR', 'TE']
+      - name: team
+        description: The player's last team that season.
+      - name: age
+        description: Age on September 1 of the season.
+      - name: years_in_league
+        description: Seasons since the rookie season. 0 is a rookie.
+      - name: games
+        description: >
+          Games the player was active for, with or without a stat. Before 2019
+          the rosters do not mark gameday inactives, so those seasons count
+          games with a recorded stat.
+        data_tests: [not_null]
+      - name: games_with_stats
+        description: Games in which the player recorded any stat.
+        data_tests: [not_null]
+      - name: points_ppr
+        description: Season total. Also available as points_standard and points_half_ppr.
+        data_tests: [not_null]
+      - name: points_per_game_ppr
+        description: Season total divided by games. Also available for standard and half PPR.
+        data_tests: [not_null]
+      - name: total_points_rank_ppr
+        description: >
+          Rank by season total within the season and position, so 1 for an RB
+          means RB1. Also available for standard and half PPR.
+        data_tests: [not_null]
+      - name: points_per_game_rank_ppr
+        description: >
+          Rank by points per game within the season and position. There is no
+          minimum number of games. Also available for standard and half PPR.
+        data_tests: [not_null]

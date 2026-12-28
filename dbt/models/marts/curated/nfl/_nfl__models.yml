@@ -29,7 +29,12 @@ models:
                 to: ref('dim_nfl_players')
                 field: player_id
       - name: season_type
-        description: REG or POST. Filter to REG for fantasy season totals.
+        description: REG or POST.
+        data_tests: [not_null]
+      - name: is_final_regular_season_week
+        description: >
+          True for week 18 (week 17 before 2021). Most fantasy leagues end the
+          week before, so fantasy models leave these games out.
         data_tests: [not_null]
       - name: team
         description: The player's team in this game.
@@ -61,8 +66,15 @@ models:
       - name: team
         description: The player's team that week.
         data_tests: [not_null]
+      - name: is_final_regular_season_week
+        description: >
+          True for week 18 (week 17 before 2021). Most fantasy leagues end the
+          week before, so fantasy models leave these games out.
+        data_tests: [not_null]
       - name: roster_status
         description: nflverse status code, for example ACT (active) or RES (reserve).
       - name: is_active
-        description: True when roster_status is ACT.
+        description: >
+          True when roster_status is ACT. Reliable for "active on gameday" from
+          2019. Earlier seasons do not mark gameday inactives separately.
         data_tests: [not_null]

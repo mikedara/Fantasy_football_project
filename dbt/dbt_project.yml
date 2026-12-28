@@ -38,3 +38,5 @@ models:
       +materialized: table
       curated:
         +schema: curated
+      consumption:
+        +schema: consumption
