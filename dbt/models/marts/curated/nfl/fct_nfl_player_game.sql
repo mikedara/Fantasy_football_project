@@ -7,6 +7,7 @@ select
     season,
     week,
     season_type,
+    {{ is_final_regular_season_week('season', 'week', 'season_type') }} as is_final_regular_season_week,
     team,
     opponent_team,
     completions,
