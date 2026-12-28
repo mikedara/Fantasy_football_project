@@ -4,7 +4,7 @@
 set -euo pipefail
 
 PROJECT_ID="fantasy-football-db-506621"
-REPO="mikedara/fantasy_football_project"
+REPO="mikedara/sports_analytics_project"
 POOL="github"
 PROVIDER="fantasy-football"
 SA_NAME="dbt-github-actions"

@@ -1,8 +1,8 @@
 version: 2
 
 models:
-  - name: dim_players
-    description: One row per player, with current attributes only (Type 1).
+  - name: dim_nfl_players
+    description: One row per NFL player, with current attributes only (Type 1).
     columns:
       - name: player_id
         description: Primary key. NFL GSIS id.
@@ -15,7 +15,7 @@ models:
         description: True when the player has stats but no nflverse player record.
         data_tests: [not_null]
 
-  - name: fct_player_game
+  - name: fct_nfl_player_game
     description: One row per player per game, regular season and playoffs, 1999 onward.
     columns:
       - name: player_game_id
@@ -26,7 +26,7 @@ models:
           - not_null
           - relationships:
               arguments:
-                to: ref('dim_players')
+                to: ref('dim_nfl_players')
                 field: player_id
       - name: season_type
         description: REG or POST. Filter to REG for fantasy season totals.
@@ -43,7 +43,7 @@ models:
         description: 1 point per reception.
         data_tests: [not_null]
 
-  - name: fct_roster_weekly
+  - name: fct_nfl_roster_weekly
     description: >
       One row per rostered player per week, 2002 onward. A snapshot of team and
       status, including weeks when the player recorded no stats.
@@ -56,7 +56,7 @@ models:
           - not_null
           - relationships:
               arguments:
-                to: ref('dim_players')
+                to: ref('dim_nfl_players')
                 field: player_id
       - name: team
         description: The player's team that week.
