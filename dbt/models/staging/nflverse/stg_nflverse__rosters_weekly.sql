@@ -37,7 +37,17 @@ select
     cast(season as {{ dbt.type_int() }}) as season,
     cast(week as {{ dbt.type_int() }}) as week,
     game_type,
-    team,
+    -- older rosters use different codes from player_stats for the same team
+    case team
+        when 'ARZ' then 'ARI'
+        when 'BLT' then 'BAL'
+        when 'CLV' then 'CLE'
+        when 'HST' then 'HOU'
+        when 'OAK' then 'LV'
+        when 'SD' then 'LAC'
+        when 'SL' then 'LA'
+        else team
+    end as team,
     full_name as player_name,
     position,
     depth_chart_position,
