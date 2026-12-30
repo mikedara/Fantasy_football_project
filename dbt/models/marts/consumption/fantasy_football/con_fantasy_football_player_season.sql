@@ -223,7 +223,11 @@ with_previous_season as (
         case
             when lag(season) over (partition by player_id order by season) = season - 1
                 then lag(points_per_game_ppr) over (partition by player_id order by season)
-        end as previous_points_per_game_ppr
+        end as previous_points_per_game_ppr,
+        case
+            when lag(season) over (partition by player_id order by season) = season - 1
+                then lag(games_with_stats) over (partition by player_id order by season)
+        end as previous_games_with_stats
     from player_seasons
 
 )

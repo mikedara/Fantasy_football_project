@@ -64,6 +64,11 @@ models:
         description: >
           points_per_game_ppr from the season right before this one. Null for a
           player's first season, or if they have no row for that season.
+      - name: previous_games_with_stats
+        description: >
+          games_with_stats from the season right before this one. Use it to leave
+          out players who barely played last season, including backups who were
+          active every week. Null when there is no previous season.
       - name: points_per_game_change_ppr
         description: >
           points_per_game_ppr minus previous_points_per_game_ppr. Positive means
