@@ -37,18 +37,40 @@ jobs:
         working-directory: dbt
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the pull request merged into its target, plus the target
+      # The job always runs, because dev and main require this check to report.
+      - name: Look for dbt changes
+        id: changes
+        working-directory: .
+        run: |
+          files="$(git diff --name-only HEAD^1 HEAD -- 'dbt/*.sql' 'dbt/*.yml')"
+          if [ -n "$files" ]; then
+            echo "$files"
+            echo "dbt=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No dbt .sql or .yml files changed. Nothing to build."
+          fi
       - uses: actions/setup-python@v7
+        if: steps.changes.outputs.dbt == 'true'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: ci/requirements.txt
       - run: pip install -r ../ci/requirements.txt
+        if: steps.changes.outputs.dbt == 'true'
       - uses: google-github-actions/auth@v3
+        if: steps.changes.outputs.dbt == 'true'
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
-      - run: dbt deps
-      - run: dbt build --target ci
+      # @ means the changed models, everything downstream, and every parent those
+      # need. CI datasets start empty, so +model+ would miss some parents.
+      - name: Build changed models
+        if: steps.changes.outputs.dbt == 'true'
+        run: >
+          bash ../ci/build_changed_models.sh HEAD^1 ci
+          --select "@state:modified" --indirect-selection cautious
       - name: Drop this pull request's datasets
-        if: always()
+        if: always() && steps.changes.outputs.dbt == 'true'
         run: dbt run-operation drop_ci_datasets --target ci

@@ -71,7 +71,9 @@ All of them read the same `raw_nflverse` dataset.
 Two checks run on every pull request:
 
 - **Branch flow** confirms the branch came from `main` and reached `dev` first.
-- **dbt build** builds and tests every model in its own temporary datasets.
+- **dbt build** builds and tests the models that changed, everything downstream, and the parents they need, in its own temporary datasets.
+
+Merging builds and tests only the changed models, with everything upstream and downstream of them. If no `.sql` or `.yml` file in `dbt/` changed, nothing is built. The weekly ingest still builds everything, because it loads new data.
 
 GitHub Actions signs in to Google Cloud with Workload Identity Federation, so no service account keys are stored.
 
@@ -79,7 +81,7 @@ GitHub Actions signs in to Google Cloud with Workload Identity Federation, so no
 
 ```
 .github/workflows/       CI, deploy and weekly ingest
-ci/                      CI/CD setup, branch check and dbt profile
+ci/                      CI/CD setup, checks, build script and dbt profile
 ingestion/               Python scripts that load nflverse into BigQuery
 dbt/
   macros/
