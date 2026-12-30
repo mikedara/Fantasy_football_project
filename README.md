@@ -31,9 +31,11 @@ flowchart LR
 | `dim_nfl_players` | player, current attributes only | |
 | `fct_nfl_player_game` | player per game | 1999 onward |
 | `fct_nfl_roster_weekly` | rostered player per week | 2002 onward |
+| `con_fantasy_football_player_week` | QB, RB, WR or TE per week active | 1999 onward |
+| `con_fantasy_football_player_matchup` | player per week active, with how easy the opponent was | 1999 onward |
 | `con_fantasy_football_player_season` | QB, RB, WR or TE per season | 1999 onward |
 
-`con_fantasy_football_player_season` is built for draft prep. It has season totals, points per game and position ranks for standard, half PPR and full PPR scoring, plus the change in full PPR points per game from the season before.
+`con_fantasy_football_player_season` is built for draft prep. It has season totals, points per game and position ranks for standard, half PPR and full PPR scoring, the change in full PPR points per game from the season before, and how easy each player's schedule was.
 
 A few rules shape its numbers:
 
