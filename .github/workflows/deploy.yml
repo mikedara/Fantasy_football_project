@@ -3,6 +3,9 @@ name: Deploy
 on:
   push:
     branches: [dev, main]
+    paths: # README, ingestion and other changes do not rebuild the models
+      - "dbt/**/*.sql"
+      - "dbt/**/*.yml"
 
 concurrency:
   group: deploy-${{ github.ref_name }}
@@ -14,6 +17,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: read # to find the last successful deploy
       id-token: write # keyless sign-in to Google Cloud
     env:
       DBT_TARGET: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
@@ -23,6 +27,8 @@ jobs:
         working-directory: dbt
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -33,5 +39,18 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
-      - run: dbt deps
-      - run: dbt build --target "$DBT_TARGET"
+      # Compares with the last deploy that worked, so nothing is skipped after a
+      # failed one. Builds everything if there has not been one yet.
+      - name: Build changed models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last="$(gh run list --workflow deploy.yml --branch "$GITHUB_REF_NAME" \
+            --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
+          if [ -n "$last" ]; then
+            echo "Comparing with $last"
+            bash ../ci/build_changed_models.sh "$last" "$DBT_TARGET" --select "+state:modified+"
+          else
+            dbt deps
+            dbt build --target "$DBT_TARGET"
+          fi
