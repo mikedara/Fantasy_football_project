@@ -163,49 +163,72 @@ with_attributes as (
             season_totals.player_id = season_positions.player_id
             and season_totals.season = season_positions.season
 
+),
+
+player_seasons as (
+
+    select
+        concat(player_id, '-', cast(season as {{ dbt.type_string() }})) as player_season_id,
+        player_id,
+        season,
+        player_name,
+        fantasy_position,
+        team,
+        teams_played_for,
+        age,
+        years_in_league,
+        years_in_league = 0 as is_rookie,
+        games,
+        games_with_stats,
+
+        completions,
+        pass_attempts,
+        passing_yards,
+        passing_tds,
+        interceptions,
+        carries,
+        rushing_yards,
+        rushing_tds,
+        targets,
+        receptions,
+        receiving_yards,
+        receiving_tds,
+        fumbles_lost,
+
+        points_standard,
+        points_half_ppr,
+        points_ppr,
+        {% for scoring in scoring_formats -%}
+        round(points_{{ scoring }} / games, 2) as points_per_game_{{ scoring }},
+        {% endfor %}
+        {% for scoring in scoring_formats -%}
+        rank() over (
+            partition by season, fantasy_position order by points_{{ scoring }} desc
+        ) as total_points_rank_{{ scoring }},
+        rank() over (
+            partition by season, fantasy_position order by points_{{ scoring }} / games desc
+        ) as points_per_game_rank_{{ scoring }}{{ ',' if not loop.last }}
+        {% endfor -%}
+    from with_attributes
+    where fantasy_position is not null
+
+),
+
+-- Only the season right before counts as previous. A player who missed a full
+-- season gets null rather than a comparison with an older year.
+with_previous_season as (
+
+    select
+        *,
+        case
+            when lag(season) over (partition by player_id order by season) = season - 1
+                then lag(points_per_game_ppr) over (partition by player_id order by season)
+        end as previous_points_per_game_ppr
+    from player_seasons
+
 )
 
 select
-    concat(player_id, '-', cast(season as {{ dbt.type_string() }})) as player_season_id,
-    player_id,
-    season,
-    player_name,
-    fantasy_position,
-    team,
-    teams_played_for,
-    age,
-    years_in_league,
-    years_in_league = 0 as is_rookie,
-    games,
-    games_with_stats,
-
-    completions,
-    pass_attempts,
-    passing_yards,
-    passing_tds,
-    interceptions,
-    carries,
-    rushing_yards,
-    rushing_tds,
-    targets,
-    receptions,
-    receiving_yards,
-    receiving_tds,
-    fumbles_lost,
-
-    points_standard,
-    points_half_ppr,
-    points_ppr,
-    {% for scoring in scoring_formats -%}
-    round(points_{{ scoring }} / games, 2) as points_per_game_{{ scoring }},
-    {% endfor %}
-    {% for scoring in scoring_formats -%}
-    rank() over (
-        partition by season, fantasy_position order by points_{{ scoring }} desc
-    ) as total_points_rank_{{ scoring }},
-    rank() over (
-        partition by season, fantasy_position order by points_{{ scoring }} / games desc
-    ) as points_per_game_rank_{{ scoring }}{{ ',' if not loop.last }}
-    {% endfor -%}
-from with_attributes
-where fantasy_position is not null
+    *,
+    round(points_per_game_ppr - previous_points_per_game_ppr, 2) as points_per_game_change_ppr
+from with_previous_season

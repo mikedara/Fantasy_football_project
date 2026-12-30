@@ -60,3 +60,11 @@ models:
           Rank by points per game within the season and position. There is no
           minimum number of games. Also available for standard and half PPR.
         data_tests: [not_null]
+      - name: previous_points_per_game_ppr
+        description: >
+          points_per_game_ppr from the season right before this one. Null for a
+          player's first season, or if they have no row for that season.
+      - name: points_per_game_change_ppr
+        description: >
+          points_per_game_ppr minus previous_points_per_game_ppr. Positive means
+          the player improved. Null when there is no previous season.
