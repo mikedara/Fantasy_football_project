@@ -5,6 +5,7 @@ select
     player_id,
     game_id,
     season,
+    cast(concat(cast(season as {{ dbt.type_string() }}), '-01-01') as date) as season_start_date,
     week,
     season_type,
     {{ is_final_regular_season_week('season', 'week', 'season_type') }} as is_final_regular_season_week,
