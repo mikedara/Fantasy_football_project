@@ -73,7 +73,7 @@ models:
       - name: season_type
         dimension:
           type: categorical
-        description: REG or POST.
+        description: REG or POST. Metrics include both unless you filter on this.
         data_tests: [not_null]
       - name: is_final_regular_season_week
         dimension:
@@ -98,77 +98,112 @@ models:
     metrics:
       - name: games_with_stats
         label: Games with stats
-        description: Games in which the player recorded any stat.
+        description: Games in which the player recorded any stat. Does not count games the player was active for without a stat.
+        config:
+          meta:
+            synonyms: [games played with a stat, stat games]
         type: simple
         agg: count
         expr: player_game_id
       - name: pass_attempts
         label: Pass attempts
-        description: Pass attempts.
+        description: Passes thrown, complete or not. Does not count rushing attempts.
+        config:
+          meta:
+            synonyms: [passes thrown, passing attempts, pass att]
         type: simple
         agg: sum
         expr: attempts
       - name: completions
         label: Completions
-        description: Completions.
+        description: Passes thrown that were caught, credited to the passer. For the catcher, use receptions.
+        config:
+          meta:
+            synonyms: [completed passes, passes completed, cmp]
         type: simple
         agg: sum
         expr: completions
       - name: passing_yards
         label: Passing yards
-        description: Passing yards.
+        description: Yards gained on completed passes, credited to the passer.
+        config:
+          meta:
+            synonyms: [pass yards, passing yds, yards thrown]
         type: simple
         agg: sum
         expr: passing_yards
       - name: passing_tds
         label: Passing touchdowns
-        description: Passing touchdowns.
+        description: Touchdown passes thrown, credited to the passer. For the catcher, use receiving_tds.
+        config:
+          meta:
+            synonyms: [passing touchdowns, touchdown passes, pass tds]
         type: simple
         agg: sum
         expr: passing_tds
       - name: carries
         label: Carries
-        description: Carries.
+        description: Times the player ran with the ball. Does not count receptions.
+        config:
+          meta:
+            synonyms: [rushes, rushing attempts, rush att, runs]
         type: simple
         agg: sum
         expr: carries
       - name: rushing_yards
         label: Rushing yards
-        description: Rushing yards.
+        description: Yards gained on carries.
+        config:
+          meta:
+            synonyms: [rush yards, rushing yds, yards on the ground]
         type: simple
         agg: sum
         expr: rushing_yards
       - name: rushing_tds
         label: Rushing touchdowns
-        description: Rushing touchdowns.
+        description: Touchdowns scored on carries.
+        config:
+          meta:
+            synonyms: [rushing touchdowns, rush tds, touchdown runs]
         type: simple
         agg: sum
         expr: rushing_tds
       - name: targets
         label: Targets
-        description: Targets.
+        description: Passes thrown to the player, caught or not.
+        config:
+          meta:
+            synonyms: [times targeted, tgts]
         type: simple
         agg: sum
         expr: targets
       - name: receptions
         label: Receptions
-        description: Receptions.
+        description: Passes the player caught. For the passer, use completions.
+        config:
+          meta:
+            synonyms: [catches, passes caught, rec]
         type: simple
         agg: sum
         expr: receptions
       - name: receiving_yards
         label: Receiving yards
-        description: Receiving yards.
+        description: Yards gained on receptions, credited to the player who caught the ball.
+        config:
+          meta:
+            synonyms: [rec yards, receiving yds]
         type: simple
         agg: sum
         expr: receiving_yards
       - name: receiving_tds
         label: Receiving touchdowns
-        description: Receiving touchdowns.
+        description: Touchdowns scored on receptions, credited to the player who caught the ball.
+        config:
+          meta:
+            synonyms: [receiving touchdowns, rec tds, touchdown catches]
         type: simple
         agg: sum
         expr: receiving_tds
-
 
   - name: fct_nfl_roster_weekly
     description: >

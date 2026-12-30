@@ -3,19 +3,37 @@ version: 2
 metrics:
   - name: completion_rate
     label: Completion rate
-    description: Completions divided by pass attempts.
+    description: Share of pass attempts that were completed, from 0 to 1. Completions divided by pass attempts.
+    config:
+      meta:
+        synonyms: [completion percentage, completion pct, comp pct, cmp pct]
     type: ratio
     numerator: completions
     denominator: pass_attempts
   - name: yards_per_carry
     label: Yards per carry
-    description: Rushing yards divided by carries.
+    description: Average rushing yards per carry. Rushing yards divided by carries. For yards per catch, use yards_per_reception.
+    config:
+      meta:
+        synonyms: [ypc, yards per rush, yards per rushing attempt]
     type: ratio
     numerator: rushing_yards
     denominator: carries
   - name: catch_rate
     label: Catch rate
-    description: Receptions divided by targets.
+    description: Share of targets the player caught, from 0 to 1. Receptions divided by targets.
+    config:
+      meta:
+        synonyms: [catch percentage, catch pct, reception rate]
     type: ratio
     numerator: receptions
     denominator: targets
+  - name: yards_per_reception
+    label: Yards per reception
+    description: Average receiving yards per catch. Receiving yards divided by receptions. Not yards per target.
+    config:
+      meta:
+        synonyms: [ypr, yards per catch]
+    type: ratio
+    numerator: receiving_yards
+    denominator: receptions
