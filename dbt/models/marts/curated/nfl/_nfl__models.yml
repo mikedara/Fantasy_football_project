@@ -3,13 +3,30 @@ version: 2
 models:
   - name: dim_nfl_players
     description: One row per NFL player, with current attributes only (Type 1).
+    semantic_model:
+      enabled: true
+      name: nfl_players
     columns:
       - name: player_id
+        entity:
+          type: primary
+          name: player
         description: Primary key. NFL GSIS id.
         data_tests: [unique, not_null]
       - name: player_name
+        dimension:
+          type: categorical
         data_tests: [not_null]
+      - name: position_group
+        description: Current position group. Not the position at the time of a game.
+        dimension:
+          type: categorical
+      - name: rookie_season
+        dimension:
+          type: categorical
       - name: latest_team
+        dimension:
+          type: categorical
         description: Most recent team. For the team at the time, use the fact tables.
       - name: is_missing_from_source
         description: True when the player has stats but no nflverse player record.
@@ -17,26 +34,57 @@ models:
 
   - name: fct_nfl_player_game
     description: One row per player per game, regular season and playoffs, 1999 onward.
+    semantic_model:
+      enabled: true
+      name: nfl_player_games
+    agg_time_dimension: season_start_date
     columns:
       - name: player_game_id
+        entity:
+          type: primary
+          name: player_game
         description: Primary key. player_id and game_id combined.
         data_tests: [unique, not_null]
       - name: player_id
+        entity:
+          type: foreign
+          name: player
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_nfl_players')
                 field: player_id
+      - name: season
+        dimension:
+          type: categorical
+      - name: season_start_date
+        description: >
+          January 1 of the season's year. nflverse player stats have no game
+          date, so the semantic layer uses this to compare seasons.
+        granularity: year
+        dimension:
+          type: time
+        data_tests: [not_null]
+      - name: week
+        dimension:
+          type: categorical
+          name: game_week  # MetricFlow reserves the name week
       - name: season_type
+        dimension:
+          type: categorical
         description: REG or POST.
         data_tests: [not_null]
       - name: is_final_regular_season_week
+        dimension:
+          type: categorical
         description: >
           True for week 18 (week 17 before 2021). Most fantasy leagues end the
           week before, so fantasy models leave these games out.
         data_tests: [not_null]
       - name: team
+        dimension:
+          type: categorical
         description: The player's team in this game.
       - name: fantasy_points_standard
         description: 0 points per reception.
@@ -47,6 +95,80 @@ models:
       - name: fantasy_points_ppr
         description: 1 point per reception.
         data_tests: [not_null]
+    metrics:
+      - name: games_with_stats
+        label: Games with stats
+        description: Games in which the player recorded any stat.
+        type: simple
+        agg: count
+        expr: player_game_id
+      - name: pass_attempts
+        label: Pass attempts
+        description: Pass attempts.
+        type: simple
+        agg: sum
+        expr: attempts
+      - name: completions
+        label: Completions
+        description: Completions.
+        type: simple
+        agg: sum
+        expr: completions
+      - name: passing_yards
+        label: Passing yards
+        description: Passing yards.
+        type: simple
+        agg: sum
+        expr: passing_yards
+      - name: passing_tds
+        label: Passing touchdowns
+        description: Passing touchdowns.
+        type: simple
+        agg: sum
+        expr: passing_tds
+      - name: carries
+        label: Carries
+        description: Carries.
+        type: simple
+        agg: sum
+        expr: carries
+      - name: rushing_yards
+        label: Rushing yards
+        description: Rushing yards.
+        type: simple
+        agg: sum
+        expr: rushing_yards
+      - name: rushing_tds
+        label: Rushing touchdowns
+        description: Rushing touchdowns.
+        type: simple
+        agg: sum
+        expr: rushing_tds
+      - name: targets
+        label: Targets
+        description: Targets.
+        type: simple
+        agg: sum
+        expr: targets
+      - name: receptions
+        label: Receptions
+        description: Receptions.
+        type: simple
+        agg: sum
+        expr: receptions
+      - name: receiving_yards
+        label: Receiving yards
+        description: Receiving yards.
+        type: simple
+        agg: sum
+        expr: receiving_yards
+      - name: receiving_tds
+        label: Receiving touchdowns
+        description: Receiving touchdowns.
+        type: simple
+        agg: sum
+        expr: receiving_tds
+
 
   - name: fct_nfl_roster_weekly
     description: >

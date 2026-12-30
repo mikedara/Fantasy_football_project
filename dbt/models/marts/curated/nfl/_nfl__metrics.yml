@@ -1,0 +1,21 @@
+version: 2
+
+metrics:
+  - name: completion_rate
+    label: Completion rate
+    description: Completions divided by pass attempts.
+    type: ratio
+    numerator: completions
+    denominator: pass_attempts
+  - name: yards_per_carry
+    label: Yards per carry
+    description: Rushing yards divided by carries.
+    type: ratio
+    numerator: rushing_yards
+    denominator: carries
+  - name: catch_rate
+    label: Catch rate
+    description: Receptions divided by targets.
+    type: ratio
+    numerator: receptions
+    denominator: targets
