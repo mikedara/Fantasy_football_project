@@ -6,7 +6,7 @@ An end-to-end analytics engineering project, starting with fantasy football. It 
 
 ## Dashboard
 
-[Open the live report](https://datastudio.google.com/reporting/d0a9e982-022a-44ff-8e8f-3a21902a8bcd). No sign-in is needed. Both pages filter by season and position.
+[Open the live report](https://datastudio.google.com/reporting/d0a9e982-022a-44ff-8e8f-3a21902a8bcd). No sign-in is needed. Every page filters by season and position.
 
 **Season overview** shows who scored the most, and who scored the most per game.
 
@@ -15,6 +15,10 @@ An end-to-end analytics engineering project, starting with fantasy football. It 
 **Year over year** shows who improved and who dropped off since last season.
 
 ![Year over year page: biggest gains in points per game, and this season against last](docs/images/year_over_year.png)
+
+**Strength of schedule** shows how players perform against below-average and above-average defenses for their position, and who had the easiest schedule. Each defense is rated on the points it allows to that position, leaving out games against the player being rated.
+
+![Strength of schedule page: points per game by defense faced, and points per game by schedule difficulty](docs/images/strength_of_schedule.png)
 
 ## How it works
 
