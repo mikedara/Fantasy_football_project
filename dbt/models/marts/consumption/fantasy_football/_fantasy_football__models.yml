@@ -1,6 +1,151 @@
 version: 2
 
 models:
+  - name: con_fantasy_football_player_week
+    description: >
+      One row per QB, RB, WR or TE per week they were active, 1999 onward, with
+      zeros when they recorded no stat. Regular season without the final week,
+      because most fantasy championships are played the week before. Before 2019
+      the rosters do not mark gameday inactives, so those seasons only have
+      weeks with a recorded stat.
+    semantic_model:
+      enabled: true
+      name: fantasy_player_weeks
+    agg_time_dimension: season_start_date
+    columns:
+      - name: player_week_id
+        description: Primary key. player_id, season and week combined.
+        entity:
+          type: primary
+          name: fantasy_week
+        data_tests: [unique, not_null]
+      - name: player_id
+        entity:
+          type: foreign
+          name: player
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_nfl_players')
+                field: player_id
+      - name: season
+        dimension:
+          type: categorical
+        data_tests: [not_null]
+      - name: season_start_date
+        description: January 1 of the season's year. The semantic layer uses it to compare seasons.
+        granularity: year
+        dimension:
+          type: time
+        data_tests: [not_null]
+      - name: week
+        dimension:
+          type: categorical
+          name: game_week  # MetricFlow reserves the name week
+        data_tests: [not_null]
+      - name: player_name
+        data_tests: [not_null]
+      - name: fantasy_position
+        description: >
+          Position the player was listed at for most of that season. Fullbacks
+          count as RB. Before 2002 this is the player's latest position.
+        dimension:
+          type: categorical
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['QB', 'RB', 'WR', 'TE']
+      - name: team
+        description: The player's team that week.
+        dimension:
+          type: categorical
+      - name: opponent_team
+        dimension:
+          type: categorical
+      - name: has_stats
+        description: False when the player was active but recorded no stat.
+        data_tests: [not_null]
+      - name: points_standard
+        description: 0 points per reception.
+        data_tests: [not_null]
+      - name: points_half_ppr
+        description: 0.5 points per reception.
+        data_tests: [not_null]
+      - name: points_ppr
+        description: 1 point per reception.
+        data_tests: [not_null]
+    metrics:
+      - name: fantasy_games
+        label: Fantasy games
+        description: Weeks the player was active, with or without a stat. Leaves out the final regular season week and the playoffs.
+        config:
+          meta:
+            synonyms: [active games, games active]
+        type: simple
+        agg: count
+        expr: player_week_id
+      - name: fantasy_points_ppr
+        label: Fantasy points (full PPR)
+        description: Fantasy points with 1 point per reception. Leaves out the final regular season week and the playoffs.
+        config:
+          meta:
+            synonyms: [ppr points, full ppr points, fantasy points]
+        type: simple
+        agg: sum
+        expr: points_ppr
+      - name: fantasy_points_half_ppr
+        label: Fantasy points (half PPR)
+        description: Fantasy points with 0.5 points per reception. Leaves out the final regular season week and the playoffs.
+        config:
+          meta:
+            synonyms: [half ppr points, 0.5 ppr points]
+        type: simple
+        agg: sum
+        expr: points_half_ppr
+      - name: fantasy_points_standard
+        label: Fantasy points (standard)
+        description: Fantasy points with no points for receptions. Leaves out the final regular season week and the playoffs.
+        config:
+          meta:
+            synonyms: [standard points, non ppr points]
+        type: simple
+        agg: sum
+        expr: points_standard
+
+  - name: con_fantasy_football_player_matchup
+    description: >
+      One row per QB, RB, WR or TE per week they were active, with how easy that
+      week's opponent was for their position. Opponents are rated on the full
+      PPR points they allowed to the position across the whole season, leaving
+      out games against this player. The current season changes every week.
+    columns:
+      - name: player_week_id
+        description: Primary key. player_id, season and week combined.
+        data_tests: [unique, not_null]
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_nfl_players')
+                field: player_id
+      - name: opponent_points_allowed
+        description: >
+          Full PPR points per game the opponent allowed to this position in its
+          other games. Null if it has played no other games.
+      - name: league_points_allowed
+        description: Average across all defenses for this position and season.
+        data_tests: [not_null]
+      - name: matchup_ease
+        description: >
+          opponent_points_allowed minus league_points_allowed. Positive means an
+          easier opponent than average. Averaged over a season, it shows how
+          easy the player's schedule was.
+      - name: is_easier_opponent
+        description: True when matchup_ease is above zero.
+
   - name: con_fantasy_football_player_season
     description: >
       One row per QB, RB, WR or TE per season, for fantasy draft prep, 1999
@@ -73,3 +218,22 @@ models:
         description: >
           points_per_game_ppr minus previous_points_per_game_ppr. Positive means
           the player improved. Null when there is no previous season.
+      - name: schedule_ease_ppr
+        description: >
+          Average matchup_ease across the player's games, from
+          con_fantasy_football_player_matchup. Positive means his opponents
+          allow more full PPR points to his position than average, so the
+          schedule was easier. His own games are left out of each opponent's
+          rating.
+      - name: easier_matchups
+        description: Games against opponents easier than average for his position.
+      - name: tougher_matchups
+        description: Games against opponents at or below that average.
+      - name: points_per_game_easier_ppr
+        description: Full PPR points per game in easier matchups. Null if he had none.
+      - name: points_per_game_tougher_ppr
+        description: Full PPR points per game in tougher matchups. Null if he had none.
+      - name: easier_minus_tougher_ppr
+        description: >
+          points_per_game_easier_ppr minus points_per_game_tougher_ppr. Positive
+          means he scored more against easier opponents.

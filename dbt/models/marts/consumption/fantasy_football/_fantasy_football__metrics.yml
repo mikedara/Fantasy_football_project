@@ -1,0 +1,30 @@
+version: 2
+
+metrics:
+  - name: fantasy_points_per_game_ppr
+    label: Fantasy points per game (full PPR)
+    description: Full PPR fantasy points divided by weeks active, so an active week with no stat counts as a game.
+    config:
+      meta:
+        synonyms: [ppg, ppr ppg, fantasy ppg, points per game]
+    type: ratio
+    numerator: fantasy_points_ppr
+    denominator: fantasy_games
+  - name: fantasy_points_per_game_half_ppr
+    label: Fantasy points per game (half PPR)
+    description: Half PPR fantasy points divided by weeks active, so an active week with no stat counts as a game.
+    config:
+      meta:
+        synonyms: [half ppr ppg, half ppr points per game]
+    type: ratio
+    numerator: fantasy_points_half_ppr
+    denominator: fantasy_games
+  - name: fantasy_points_per_game_standard
+    label: Fantasy points per game (standard)
+    description: Standard fantasy points divided by weeks active, so an active week with no stat counts as a game.
+    config:
+      meta:
+        synonyms: [standard ppg, standard points per game]
+    type: ratio
+    numerator: fantasy_points_standard
+    denominator: fantasy_games
