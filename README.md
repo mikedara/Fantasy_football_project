@@ -2,7 +2,19 @@
 
 An end-to-end analytics engineering project, starting with fantasy football. It loads NFL data from [nflverse](https://github.com/nflverse) into BigQuery, models it with dbt, and tests and deploys every change with GitHub Actions. A Google Data Studio report reads the final table. Baseball and other uses are planned next.
 
-**Stack:** Python, BigQuery, dbt Core, GitHub Actions, Google Data Studio
+**Stack:** Python, BigQuery, dbt Core, MetricFlow, GitHub Actions, Google Data Studio
+
+## Dashboard
+
+[Open the live report](https://datastudio.google.com/reporting/d0a9e982-022a-44ff-8e8f-3a21902a8bcd). No sign-in is needed. Both pages filter by season and position.
+
+**Season overview** shows who scored the most, and who scored the most per game.
+
+![Season overview page: season leaders by full PPR points, and points per game against games played](docs/images/season_overview.png)
+
+**Year over year** shows who improved and who dropped off since last season.
+
+![Year over year page: biggest gains in points per game, and this season against last](docs/images/year_over_year.png)
 
 ## How it works
 
@@ -13,6 +25,7 @@ flowchart LR
     C -->|dbt tables| D[curated]
     D -->|dbt tables| E[consumption]
     E --> F[Data Studio]
+    D -->|MetricFlow| G[semantic layer]
 ```
 
 | Layer | Organized by | Prefix | What it holds |
@@ -41,6 +54,29 @@ A few rules shape its numbers:
 - **Games means games the player was active for**, with or without a stat. Rosters only mark gameday inactives from 2019, so earlier seasons count games with a stat.
 - **Position is the one the player was listed at for most of that season**, not today's position.
 - **Last season means the season right before.** A player who missed a full year has no comparison.
+
+## Semantic layer
+
+Metrics are defined once in dbt with [MetricFlow](https://docs.getdbt.com/docs/build/about-metricflow), next to the models they come from. Totals such as rushing yards and rates such as yards per carry then come out the same in every query. Each metric has a description and synonyms (`ypc` for `yards_per_carry`), so people and AI tools can find the right one.
+
+For example, this finds the top five rushers of the 2025 regular season. Run it from the `dbt` folder with `dbt-metricflow` installed:
+
+```bash
+mf query --metrics rushing_yards,yards_per_carry \
+  --group-by player__player_name \
+  --where "{{ Dimension('player_game__season') }} = 2025 and {{ Dimension('player_game__season_type') }} = 'REG'" \
+  --order -rushing_yards --limit 5
+```
+
+| player__player_name | rushing_yards | yards_per_carry |
+|---|---|---|
+| James Cook | 1621 | 5.25 |
+| Derrick Henry | 1595 | 5.20 |
+| Jonathan Taylor | 1585 | 4.91 |
+| Bijan Robinson | 1478 | 5.15 |
+| De'Von Achane | 1350 | 5.67 |
+
+Add `--explain` to see the SQL that MetricFlow writes.
 
 ## Data loading
 
@@ -91,6 +127,7 @@ dbt/
       curated/nfl/
       consumption/fantasy_football/
   tests/
+docs/images/             Dashboard screenshots
 setup.sh                 One-time Mac setup
 ```
 
