@@ -21,12 +21,14 @@ metrics:
     denominator: carries
   - name: catch_rate
     label: Catch rate
-    description: Share of targets the player caught, from 0 to 1. Receptions divided by targets.
+    description: Share of targets the player caught, from 0 to 1. Receptions divided by targets. Leaves out 2003 to 2008, when targets were rarely recorded.
     config:
       meta:
         synonyms: [catch percentage, catch pct, reception rate]
     type: ratio
-    numerator: receptions
+    numerator:
+      name: receptions
+      filter: "{{ Dimension('player_game__season') }} not between 2003 and 2008"
     denominator: targets
   - name: yards_per_reception
     label: Yards per reception
@@ -37,3 +39,39 @@ metrics:
     type: ratio
     numerator: receiving_yards
     denominator: receptions
+  - name: epa_per_play
+    label: EPA per play
+    description: Average expected points added per pass attempt, sack, carry or target. Compare players at the same position. Leaves out receiving from 2003 to 2008.
+    config:
+      meta:
+        synonyms: [average epa, average epa per play]
+    type: ratio
+    numerator: total_epa
+    denominator: plays
+  - name: epa_per_pass_play
+    label: EPA per pass play
+    description: Average expected points added per pass attempt or sack. Scrambles count as carries.
+    config:
+      meta:
+        synonyms: [passing epa per play, epa per pass]
+    type: ratio
+    numerator: passing_epa
+    denominator: pass_plays
+  - name: epa_per_carry
+    label: EPA per carry
+    description: Average expected points added per carry, including quarterback scrambles.
+    config:
+      meta:
+        synonyms: [rushing epa per play, epa per rush]
+    type: ratio
+    numerator: rushing_epa
+    denominator: carries
+  - name: epa_per_target
+    label: EPA per target
+    description: Average expected points added per target, caught or not. Not available from 2003 to 2008.
+    config:
+      meta:
+        synonyms: [receiving epa per play]
+    type: ratio
+    numerator: receiving_epa
+    denominator: targets

@@ -86,6 +86,33 @@ models:
         dimension:
           type: categorical
         description: The player's team in this game.
+      - name: targets
+        description: >
+          Passes thrown to the player, caught or not. Null from 2003 to 2008,
+          when nflverse rarely names the target of an incomplete pass.
+          target_share, air_yards_share and wopr are null then too.
+      - name: passing_epa
+        description: >
+          Expected points added on passes and sacks: how much each play raised
+          or lowered the points the offense could expect to score. Two-point
+          tries are included in every EPA column but not in the play counts.
+      - name: rushing_epa
+        description: Expected points added on carries, including quarterback scrambles.
+      - name: receiving_epa
+        description: >
+          Expected points added on targets, caught or not. Null from 2003 to
+          2008, like targets.
+      - name: total_epa
+        description: Passing, rushing and receiving EPA added together.
+        data_tests: [not_null]
+      - name: pass_plays
+        description: Pass attempts plus sacks. Scrambles count as carries.
+        data_tests: [not_null]
+      - name: plays
+        description: >
+          Pass attempts, sacks, carries and targets. Leaves out targets from
+          2003 to 2008, to match receiving_epa.
+        data_tests: [not_null]
       - name: fantasy_points_standard
         description: 0 points per reception.
         data_tests: [not_null]
@@ -170,7 +197,7 @@ models:
         expr: rushing_tds
       - name: targets
         label: Targets
-        description: Passes thrown to the player, caught or not.
+        description: Passes thrown to the player, caught or not. Not available from 2003 to 2008.
         config:
           meta:
             synonyms: [times targeted, tgts]
@@ -204,6 +231,60 @@ models:
         type: simple
         agg: sum
         expr: receiving_tds
+      - name: pass_plays
+        label: Pass plays
+        description: Pass attempts plus sacks. Scrambles count as carries.
+        config:
+          meta:
+            synonyms: [pass attempts and sacks]
+        type: simple
+        agg: sum
+        expr: pass_plays
+      - name: plays
+        label: Plays
+        description: Pass attempts, sacks, carries and targets. Leaves out targets from 2003 to 2008, when they were rarely recorded.
+        config:
+          meta:
+            synonyms: [total plays, touches and targets]
+        type: simple
+        agg: sum
+        expr: plays
+      - name: passing_epa
+        label: Passing EPA
+        description: Expected points added on passes and sacks, credited to the passer.
+        config:
+          meta:
+            synonyms: [pass epa, passing expected points added]
+        type: simple
+        agg: sum
+        expr: passing_epa
+      - name: rushing_epa
+        label: Rushing EPA
+        description: Expected points added on carries, including quarterback scrambles.
+        config:
+          meta:
+            synonyms: [rush epa, rushing expected points added]
+        type: simple
+        agg: sum
+        expr: rushing_epa
+      - name: receiving_epa
+        label: Receiving EPA
+        description: Expected points added on targets, caught or not. Not available from 2003 to 2008.
+        config:
+          meta:
+            synonyms: [rec epa, receiving expected points added]
+        type: simple
+        agg: sum
+        expr: receiving_epa
+      - name: total_epa
+        label: Total EPA
+        description: Passing, rushing and receiving EPA added together. Leaves out receiving EPA from 2003 to 2008.
+        config:
+          meta:
+            synonyms: [epa, expected points added]
+        type: simple
+        agg: sum
+        expr: total_epa
 
   - name: fct_nfl_roster_weekly
     description: >

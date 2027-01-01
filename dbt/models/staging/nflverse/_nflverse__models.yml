@@ -40,6 +40,20 @@ models:
       - name: fantasy_points_ppr
         description: Full PPR scoring, 1 point per reception.
         data_tests: [not_null]
+      - name: passing_epa
+        description: >
+          Expected points added on passes and sacks. Two-point tries count here
+          but not in attempts. Null when the player had none.
+      - name: rushing_epa
+        description: >
+          Expected points added on carries, including quarterback scrambles.
+          Two-point tries count here but not in carries. Null when the player
+          had none.
+      - name: receiving_epa
+        description: >
+          Expected points added on targets, caught or not. From 2003 to 2008
+          nflverse rarely names the target of an incomplete pass, so those
+          seasons only cover catches and look far too high.
       - name: ingested_at
         description: When this version of the record was loaded (UTC).
         data_tests: [not_null]
