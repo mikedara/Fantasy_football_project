@@ -55,6 +55,9 @@ select
     target_share,
     air_yards_share,
     wopr,
+    passing_epa,
+    rushing_epa,
+    receiving_epa,
     fantasy_points as fantasy_points_standard,
     fantasy_points_ppr,
     _ingested_at as ingested_at

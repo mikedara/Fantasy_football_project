@@ -64,6 +64,8 @@ models:
       - name: opponent_team
         dimension:
           type: categorical
+      - name: targets
+        description: Null from 2003 to 2008, when nflverse rarely recorded targets.
       - name: has_stats
         description: False when the player was active but recorded no stat.
         data_tests: [not_null]
@@ -186,6 +188,8 @@ models:
           the rosters do not mark gameday inactives, so those seasons count
           games with a recorded stat.
         data_tests: [not_null]
+      - name: targets
+        description: Null from 2003 to 2008, when nflverse rarely recorded targets.
       - name: games_with_stats
         description: Games in which the player recorded any stat.
         data_tests: [not_null]

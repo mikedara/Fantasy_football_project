@@ -123,7 +123,7 @@ with_attributes as (
         coalesce(stat_games.rushing_yards, 0) as rushing_yards,
         coalesce(stat_games.rushing_tds, 0) as rushing_tds,
 
-        coalesce(stat_games.targets, 0) as targets,
+        case when {{ has_target_data('player_weeks.season') }} then coalesce(stat_games.targets, 0) end as targets,
         coalesce(stat_games.receptions, 0) as receptions,
         coalesce(stat_games.receiving_yards, 0) as receiving_yards,
         coalesce(stat_games.receiving_tds, 0) as receiving_tds,
